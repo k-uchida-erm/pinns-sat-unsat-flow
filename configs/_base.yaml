@@ -1,0 +1,57 @@
+# Common settings (problem configs override as needed)
+
+# ===== Model =====
+model:
+  type: "single"
+  layers: [4, 50, 50, 50, 50, 1]
+  activation: "tanh"
+  modified_mlp: false
+
+# ===== Training =====
+training:
+  epochs: 2000
+  batch_size: 4096
+  learning_rate: 0.001
+  validation_ratio: 0.15
+  test_ratio: 0.10
+  max_grad_norm: 1.0
+  weights:
+    pde: 1.0
+    bc: 1.0
+    ic: 1.0
+    obs: 1.0
+    interface: 1.0
+
+# ===== Optimizer (Adam + StepLR) =====
+optimizer:
+  type: "adam"
+  beta1: 0.9
+  beta2: 0.999
+  eps: 1.0e-8
+  weight_decay: 0.0
+  scheduler:
+    type: "step"
+    gamma: 1.0
+    step_size: 2000
+
+# ===== Sampling =====
+sampling:
+  n_res: 10000
+
+# ===== Interface (multilayer only) =====
+interface:
+  n_points: 512
+  n_time: 20
+
+# ===== Reproducibility =====
+reproducibility:
+  seed: 42
+  deterministic: true
+
+# ===== Observation loss =====
+observation:
+  mode: "psi"  # psi, theta, or both
+  huber_beta: 1.0
+  weights:
+    psi: 1.0
+    theta: 1.0

@@ -1,0 +1,37 @@
+base_config: configs/validation_2d.yaml
+output_root: optuna/result/optuna_weights
+study_name: weights_2d
+n_trials: 20
+epochs: 500
+# metric: wt_mae | wt_rmse | wt_mean | psi_mae | psi_rmse
+metric: wt_mae
+
+auto_ranges:
+  enabled: true
+  pct: 0.25
+
+weights:
+  obs:
+    low: 53.7518
+    high: 89.5863
+  bc:
+    low: 13.4501
+    high: 22.4168
+  ic:
+    low: 13.8905
+    high: 23.1508
+  pde:
+    low: 3.4989
+    high: 5.8315
+  interface:
+    low: 0.2664
+    high: 0.4440
+
+sampler:
+  name: tpe
+  seed: 0
+
+pruner:
+  name: median
+  n_startup_trials: 5
+  n_warmup_steps: 0

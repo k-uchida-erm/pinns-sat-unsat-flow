@@ -1,0 +1,80 @@
+# 2D homogeneous soil (hydro_pinns_2d dataset)
+# Inherits from _base.yaml
+
+name: "validation_2d"
+type: "2d_homogeneous"
+dimensions: 2
+
+data_path: "data/validation_2d.nc"
+output_dir: "result"
+
+domain:
+  x: [0.0, 3.0]
+  y: [0.0, 0.0]
+  z: [0.0, 2.0]
+  t: [0.0, 8.0]
+  z_positive: "down"
+
+initial_condition:
+  # Override dataset psi(t=0) with a uniform horizontal water-table plane (psi=0 surface).
+  mode: "water_table_plane"
+  # Water-table elevation from the bottom boundary [m]. With z_positive: down and z_max=2.0,
+  # this corresponds to z_wt = 2.0 - 0.65 = 1.35 m.
+  water_table_from_bottom: 0.65
+
+soil:
+  layers:
+    - name: "global"
+      theta_r: 0.01
+      theta_s: 0.30
+      alpha: 3.3
+      n: 4.1
+      Ks: 1.0e-4
+      Ss: 0.0
+
+boundary_conditions:
+  - type: "Neumann"
+    position: "top"
+    name: "top_source"
+    x_range: [0.0, 0.5]
+    value_type: "flux"
+    value: -4.11e-5
+  - type: "Neumann"
+    position: "top"
+    name: "top_no_source"
+    x_range: [0.5, 3.0]
+    value_type: "flux"
+    value: 0.0
+  - type: "Neumann"
+    position: "bottom"
+    name: "bottom_no_flux"
+    value_type: "flux"
+    value: 0.0
+  - type: "Neumann"
+    position: "left"
+    name: "left_no_flux"
+    value_type: "flux"
+    value: 0.0
+  - type: "Dirichlet"
+    position: "right"
+    name: "right_fixed_pressure"
+    value_type: "fixed_pressure_head"
+    value:
+      # z is depth (z_positive: down). Water table elevation of 0.65 m from the bottom
+      # corresponds to depth z = z_bottom - 0.65 = 2.0 - 0.65 = 1.35 m.
+      pressure_head_z: 1.35
+
+# === Problem-specific overrides ===
+training:
+  learning_rate: 0.002
+  weights:
+    # Optuna best (weights_2d_500x30, trial 19; metric=psi_mae), truncated to 2 decimals
+    pde: 4.06
+    bc: 13.57
+    ic: 16.26
+    obs: 66.81
+    # Single-layer case: interface loss is inactive
+    interface: 0.0
+
+sampling:
+  n_res: 20000

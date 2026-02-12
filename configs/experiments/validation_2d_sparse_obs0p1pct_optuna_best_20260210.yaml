@@ -1,0 +1,82 @@
+# Experimental config: sparse observations (0.1%) for 2D single-layer case.
+#
+# Same as `configs/experiments/validation_2d_sparse_obs0p1pct.yaml`, but with
+# loss weights tuned by Optuna.
+#
+# Optuna study:
+# - study: weights_2d_sparse_obs0p1pct_20260210_200x20
+# - metric: psi_mae
+# - best trial: 19
+
+name: "validation_2d_sparse_obs0p1pct_optuna_best_20260210"
+type: "2d_homogeneous"
+dimensions: 2
+
+data_path: "data/validation_2d.nc"
+output_dir: "result"
+
+domain:
+  x: [0.0, 3.0]
+  y: [0.0, 0.0]
+  z: [0.0, 2.0]
+  t: [0.0, 8.0]
+  z_positive: "down"
+
+initial_condition:
+  mode: "water_table_plane"
+  water_table_from_bottom: 0.65
+
+soil:
+  layers:
+    - name: "global"
+      theta_r: 0.01
+      theta_s: 0.30
+      alpha: 3.3
+      n: 4.1
+      Ks: 1.0e-4
+      Ss: 0.0
+
+boundary_conditions:
+  - type: "Neumann"
+    position: "top"
+    name: "top_source"
+    x_range: [0.0, 0.5]
+    value_type: "flux"
+    value: -4.11e-5
+  - type: "Neumann"
+    position: "top"
+    name: "top_no_source"
+    x_range: [0.5, 3.0]
+    value_type: "flux"
+    value: 0.0
+  - type: "Neumann"
+    position: "bottom"
+    name: "bottom_no_flux"
+    value_type: "flux"
+    value: 0.0
+  - type: "Neumann"
+    position: "left"
+    name: "left_no_flux"
+    value_type: "flux"
+    value: 0.0
+  - type: "Dirichlet"
+    position: "right"
+    name: "right_fixed_pressure"
+    value_type: "fixed_pressure_head"
+    value:
+      pressure_head_z: 1.35
+
+training:
+  learning_rate: 0.002
+  weights:
+    pde: 4.964995532353223
+    bc: 7.216474319571033
+    ic: 19.00132451789562
+    obs: 38.34026272641217
+    interface: 0.0
+
+sampling:
+  n_res: 20000
+  # Use 0.1% of training observation points, stratified by time (keep some points at each t).
+  obs_train_ratio: 0.001
+  obs_train_strategy: "time_stratified"

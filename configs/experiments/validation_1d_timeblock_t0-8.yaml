@@ -1,0 +1,120 @@
+# Experimental config: time-block split for 1D single-layer case.
+#
+# Train: t in [0, 7.999]
+# Val  : t in [8, 15.999]
+# Test : t in [16, 32]
+#
+# NOTE: Only the observation (data-loss) points are split here. The PINN still uses PDE/BC/IC losses
+# over the whole domain as configured elsewhere. If you want a stricter "no-physics on future times"
+# experiment, you'd also need to restrict residual/boundary sampling in time.
+
+name: "validation_1d_timeblock_t0-8"
+type: "1d_homogeneous"
+dimensions: 1
+
+data_path: "data/validation_1d.nc"
+output_dir: "result"
+
+domain:
+  x: [0.0, 0.0]
+  y: [0.0, 0.0]
+  z: [0.0, 10.0]
+  t: [0.0, 32.0]
+  z_positive: "up"
+
+soil:
+  layers:
+    - name: "global"
+      theta_r: 0.08
+      theta_s: 0.45
+      alpha: 0.3333333333
+      n: 3.0
+      Ks: 1.39e-3
+      Ss: 0.001
+
+boundary_conditions:
+  - type: "Neumann"
+    position: "top"
+    name: "top_flux_time_varying"
+    value_type: "flux"
+    value:
+      schedule:
+        - t_range: [0.0, 1.0]
+          value: -0.000000000000e+00
+        - t_range: [1.0, 2.0]
+          value: -4.340277777778e-09
+        - t_range: [2.0, 3.0]
+          value: -8.680555555556e-09
+        - t_range: [3.0, 4.0]
+          value: -1.302083333333e-08
+        - t_range: [4.0, 5.0]
+          value: -1.736111111111e-08
+        - t_range: [5.0, 6.0]
+          value: -2.170138888889e-08
+        - t_range: [6.0, 7.0]
+          value: -2.604166666667e-08
+        - t_range: [7.0, 8.0]
+          value: -3.038194444444e-08
+        - t_range: [8.0, 9.0]
+          value: -3.472222222222e-08
+        - t_range: [9.0, 10.0]
+          value: -3.906250000000e-08
+        - t_range: [10.0, 11.0]
+          value: -4.340277777778e-08
+        - t_range: [11.0, 12.0]
+          value: -4.774305555556e-08
+        - t_range: [12.0, 13.0]
+          value: -5.208333333333e-08
+        - t_range: [13.0, 14.0]
+          value: -5.642361111111e-08
+        - t_range: [14.0, 15.0]
+          value: -6.076388888889e-08
+        - t_range: [15.0, 16.0]
+          value: -6.510416666667e-08
+        - t_range: [16.0, 17.0]
+          value: -6.944444444444e-08
+        - t_range: [17.0, 18.0]
+          value: -7.378472222222e-08
+        - t_range: [18.0, 19.0]
+          value: -7.812500000000e-08
+        - t_range: [19.0, 20.0]
+          value: -8.246527777778e-08
+        - t_range: [20.0, 21.0]
+          value: -8.680555555556e-08
+        - t_range: [21.0, 22.0]
+          value: -9.114583333333e-08
+        - t_range: [22.0, 23.0]
+          value: -9.548611111111e-08
+        - t_range: [23.0, 24.0]
+          value: -9.982638888889e-08
+        - t_range: [24.0, 25.0]
+          value: -1.041666666667e-07
+        - t_range: [25.0, 26.0]
+          value: -1.085069444444e-07
+        - t_range: [26.0, 27.0]
+          value: -1.128472222222e-07
+        - t_range: [27.0, 28.0]
+          value: -1.171875000000e-07
+        - t_range: [28.0, 29.0]
+          value: -1.215277777778e-07
+        - t_range: [29.0, 30.0]
+          value: -1.258680555556e-07
+        - t_range: [30.0, 31.0]
+          value: -1.302083333333e-07
+        - t_range: [31.0, 32.0]
+          value: -1.345486111111e-07
+        - t_range: [32.0, 32.0]
+          value: -1.388888888889e-07
+  - type: "Dirichlet"
+    position: "bottom"
+    name: "bottom_head"
+    value_type: "head"
+    value: 0.0
+
+sampling:
+  split_strategy: "time_block"
+  time_blocks:
+    train: [0.0, 7.999]
+    val: [8.0, 15.999]
+    test: [16.0, 32.0]
+

@@ -1,0 +1,9 @@
+result/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+.venv/
+.env
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store

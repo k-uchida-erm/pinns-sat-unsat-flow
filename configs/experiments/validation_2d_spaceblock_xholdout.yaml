@@ -1,0 +1,83 @@
+# Experimental config: spatial block holdout in x (2D).
+#
+# Goal: hold out an entire x-region from observation (data-loss) points, while still enforcing
+# PDE/BC/IC constraints over the whole domain. This is closer to "sparse sensors" where physics
+# is known everywhere but observations are missing in a region.
+#
+# NOTE: This split is only for observation points. Boundary conditions are still applied on the
+# physical boundaries (including the right boundary at x=3.0).
+
+name: "validation_2d_spaceblock_xholdout"
+type: "2d_homogeneous"
+dimensions: 2
+
+data_path: "data/validation_2d.nc"
+output_dir: "result"
+
+domain:
+  x: [0.0, 3.0]
+  y: [0.0, 0.0]
+  z: [0.0, 2.0]
+  t: [0.0, 8.0]
+  z_positive: "down"
+
+soil:
+  layers:
+    - name: "global"
+      theta_r: 0.01
+      theta_s: 0.30
+      alpha: 3.3
+      n: 4.1
+      Ks: 1.0e-4
+      Ss: 0.0
+
+boundary_conditions:
+  - type: "Neumann"
+    position: "top"
+    name: "top_source"
+    x_range: [0.0, 0.5]
+    value_type: "flux"
+    value: -4.11e-5
+  - type: "Neumann"
+    position: "top"
+    name: "top_no_source"
+    x_range: [0.5, 3.0]
+    value_type: "flux"
+    value: 0.0
+  - type: "Neumann"
+    position: "bottom"
+    name: "bottom_no_flux"
+    value_type: "flux"
+    value: 0.0
+  - type: "Neumann"
+    position: "left"
+    name: "left_no_flux"
+    value_type: "flux"
+    value: 0.0
+  - type: "Dirichlet"
+    position: "right"
+    name: "right_fixed_pressure"
+    value_type: "fixed_pressure_head"
+    value:
+      pressure_head_z: 1.35
+
+training:
+  learning_rate: 0.002
+  weights:
+    pde: 4.06
+    bc: 13.57
+    ic: 16.26
+    obs: 66.81
+    interface: 0.0
+
+sampling:
+  n_res: 20000
+  split_strategy: "space_block"
+  space_axis: "x"
+  # Disjoint x-ranges (avoid shared endpoints).
+  # Train: left/center region, Val: transition band, Test: right-side region.
+  space_blocks:
+    train: [0.0, 1.99]
+    val: [2.0, 2.49]
+    test: [2.5, 3.0]
+

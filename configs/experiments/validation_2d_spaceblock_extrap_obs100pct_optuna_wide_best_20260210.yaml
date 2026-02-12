@@ -1,0 +1,78 @@
+# 2D extrapolation experiment (space-block split in x) with observations 100%.
+
+name: "validation_2d_spaceblock_extrap_obs100pct_optuna_wide_best_20260210"
+type: "2d_homogeneous"
+dimensions: 2
+
+data_path: "data/validation_2d.nc"
+output_dir: "result"
+
+domain:
+  x: [0.0, 3.0]
+  y: [0.0, 0.0]
+  z: [0.0, 2.0]
+  t: [0.0, 8.0]
+  z_positive: "down"
+
+initial_condition:
+  mode: "water_table_plane"
+  water_table_from_bottom: 0.65
+
+soil:
+  layers:
+    - name: "global"
+      theta_r: 0.01
+      theta_s: 0.30
+      alpha: 3.3
+      n: 4.1
+      Ks: 1.0e-4
+      Ss: 0.0
+
+boundary_conditions:
+  - type: "Neumann"
+    position: "top"
+    name: "top_source"
+    x_range: [0.0, 0.5]
+    value_type: "flux"
+    value: -4.11e-5
+  - type: "Neumann"
+    position: "top"
+    name: "top_no_source"
+    x_range: [0.5, 3.0]
+    value_type: "flux"
+    value: 0.0
+  - type: "Neumann"
+    position: "bottom"
+    name: "bottom_no_flux"
+    value_type: "flux"
+    value: 0.0
+  - type: "Neumann"
+    position: "left"
+    name: "left_no_flux"
+    value_type: "flux"
+    value: 0.0
+  - type: "Dirichlet"
+    position: "right"
+    name: "right_fixed_pressure"
+    value_type: "fixed_pressure_head"
+    value:
+      pressure_head_z: 1.35
+
+training:
+  learning_rate: 0.002
+  weights:
+    pde: 1.96282248134428
+    bc: 19.549524484259873
+    ic: 4.135997393839888
+    obs: 1.8590843630169627
+    interface: 0.0
+
+sampling:
+  n_res: 20000
+  split_strategy: "space_block"
+  space_axis: "x"
+  space_blocks:
+    train: [0.0, 2.534]
+    val: [2.535, 2.741]
+    test: [2.742, 3.0]
+  obs_train_ratio: 1.0

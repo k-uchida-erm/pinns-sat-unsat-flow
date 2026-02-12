@@ -1,0 +1,81 @@
+# Experimental config: strict time-block generalization (2D).
+#
+# Train/val/test observation points are split by time blocks.
+# PDE residual and boundary-condition sampling are restricted to the *train* time window
+# to avoid physics supervision at future times.
+
+name: "validation_2d_timeblock_strict_t0-4"
+type: "2d_homogeneous"
+dimensions: 2
+
+data_path: "data/validation_2d.nc"
+output_dir: "result"
+
+domain:
+  x: [0.0, 3.0]
+  y: [0.0, 0.0]
+  z: [0.0, 2.0]
+  t: [0.0, 8.0]
+  z_positive: "down"
+
+soil:
+  layers:
+    - name: "global"
+      theta_r: 0.01
+      theta_s: 0.30
+      alpha: 3.3
+      n: 4.1
+      Ks: 1.0e-4
+      Ss: 0.0
+
+boundary_conditions:
+  - type: "Neumann"
+    position: "top"
+    name: "top_source"
+    x_range: [0.0, 0.5]
+    value_type: "flux"
+    value: -4.11e-5
+  - type: "Neumann"
+    position: "top"
+    name: "top_no_source"
+    x_range: [0.5, 3.0]
+    value_type: "flux"
+    value: 0.0
+  - type: "Neumann"
+    position: "bottom"
+    name: "bottom_no_flux"
+    value_type: "flux"
+    value: 0.0
+  - type: "Neumann"
+    position: "left"
+    name: "left_no_flux"
+    value_type: "flux"
+    value: 0.0
+  - type: "Dirichlet"
+    position: "right"
+    name: "right_fixed_pressure"
+    value_type: "fixed_pressure_head"
+    value:
+      pressure_head_z: 1.35
+
+training:
+  learning_rate: 0.002
+  weights:
+    pde: 4.06
+    bc: 13.57
+    ic: 16.26
+    obs: 66.81
+    interface: 0.0
+
+sampling:
+  n_res: 20000
+
+  split_strategy: "time_block"
+  time_blocks:
+    train: [0.0, 3.999]
+    val: [4.0, 5.999]
+    test: [6.0, 8.0]
+
+  bc_t_range: [0.0, 3.999]
+  res_t_range: [0.0, 3.999]
+

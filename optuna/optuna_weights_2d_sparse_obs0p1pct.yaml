@@ -1,0 +1,41 @@
+base_config: configs/experiments/validation_2d_sparse_obs0p1pct.yaml
+output_root: optuna/result/optuna_weights
+study_name: weights_2d_sparse_obs0p1pct
+n_trials: 20
+epochs: 200
+# metric: wt_mae | wt_rmse | wt_mean | psi_mae | psi_rmse | psi_mean
+metric: psi_mae
+
+# Auto-range uses ±pct around the latest best_trial.json in output_root/study_name/.
+auto_ranges:
+  enabled: false
+  pct: 0.25
+
+# Initial search ranges (used when best_trial.json is absent).
+# First pass: ultra-wide log sampling ("no range" in practice).
+weights:
+  pde:
+    low: 1.0e-3
+    high: 1.0e+3
+    log: true
+  bc:
+    low: 1.0e-3
+    high: 1.0e+3
+    log: true
+  ic:
+    low: 1.0e-3
+    high: 1.0e+3
+    log: true
+  obs:
+    low: 1.0e-3
+    high: 1.0e+3
+    log: true
+
+sampler:
+  name: tpe
+  seed: 0
+
+pruner:
+  name: median
+  n_startup_trials: 5
+  n_warmup_steps: 0
